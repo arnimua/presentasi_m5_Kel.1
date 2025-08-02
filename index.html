@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workshop Modul 5 - Pedagogik Koding & Kecerdasan Artifisial</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            overflow-x: hidden; /* Prevent horizontal scrollbars on the body */
+            transition: background-color 0.3s ease;
+            background-color: #000; 
+        }
+        
+        #neuralNetworkCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .slide {
+            min-height: 100vh;
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 2rem; /* Increased vertical padding for more space */
+            scroll-behavior: smooth; 
+            animation: none;
+            overflow-y: auto; /* Allow vertical scroll on individual slides if needed */
+        }
+        
+        .slide.active {
+            display: flex;
+        }
+        
+        .gradient-bg-1 { background: linear-gradient(135deg, rgba(15,12,41,0.9) 0%, rgba(48,43,99,0.9) 100%); }
+        .gradient-bg-1-alt { background: linear-gradient(135deg, rgba(48,43,99,0.9) 0%, rgba(15,12,41,0.9) 100%); }
+        .gradient-bg-2 { background: linear-gradient(135deg, rgba(29,43,100,0.9) 0%, rgba(45,30,93,0.9) 100%); }
+        .gradient-bg-3 { background: linear-gradient(135deg, rgba(10,17,40,0.9) 0%, rgba(0,31,84,0.9) 100%); }
+        .gradient-bg-4 { background: linear-gradient(135deg, rgba(0,0,0,0.9) 0%, rgba(67,67,67,0.9) 100%); }
+        .gradient-bg-5 { background: linear-gradient(135deg, rgba(0,51,102,0.9) 0%, rgba(0,102,204,0.9) 100%); }
+        .gradient-bg-6 { background: linear-gradient(135deg, rgba(15,32,39,0.9) 0%, rgba(32,58,67,0.9) 100%); }
+        .gradient-bg-7 { background: linear-gradient(135deg, rgba(51,0,51,0.9) 0%, rgba(102,0,102,0.9) 100%); }
+        .gradient-bg-8 { background: linear-gradient(135deg, rgba(30,10,41,0.9) 0%, rgba(80,43,99,0.9) 100%); }
+        .gradient-bg-9 { background: linear-gradient(135deg, rgba(41,10,10,0.9) 0%, rgba(99,43,43,0.9) 100%); }
+        .gradient-bg-10 { background: linear-gradient(135deg, rgba(10,41,10,0.9) 0%, rgba(43,99,43,0.9) 100%); }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: background 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .slide-counter {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            gap: 15px;
+            opacity: 1;
+            transition: opacity 0.5s ease-in-out;
+        }
+        
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.1);
+        }
+        
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #84fab0, #8fd3f4);
+            transition: width 0.3s ease;
+            z-index: 1001;
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            display: none; /* Hidden by default */
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-content {
+            position: relative;
+            padding: 2rem;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 1.5rem;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .close-btn:hover {
+            transform: scale(1.2);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Mind Map Styles */
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(0.98); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.1); }
+            70% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 10px 20px rgba(255, 255, 255, 0); }
+            100% { transform: translate(-50%, -50%) scale(0.98); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+
+        .mindmap-wrapper {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+        .mindmap-container {
+            position: relative;
+            width: 90vmin;
+            height: 90vmin;
+            max-width: 600px; /* Reduced max size */
+            max-height: 600px; /* Reduced max size */
+        }
+        .mindmap-node {
+            position: absolute;
+            cursor: pointer;
+            text-align: center;
+            transition: transform 0.3s ease;
+            animation: pulse 4s infinite;
+        }
+        .mindmap-node:hover {
+            transform: translate(-50%, -50%) scale(1.05) !important;
+            animation-play-state: paused;
+        }
+        .mindmap-central {
+            width: 150px; /* Reduced size */
+            height: 150px; /* Reduced size */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 1.1rem; /* Reduced font size */
+            padding: 1rem;
+            z-index: 10;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            box-shadow: 0 0 20px 5px rgba(79, 172, 254, 0.5);
+        }
+        .mindmap-branch {
+            width: 110px; /* Reduced size */
+            height: 110px; /* Reduced size */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 0.85rem; /* Reduced font size */
+            padding: 0.5rem;
+            z-index: 10;
+        }
+        
+        #mindmap-branch-1 { background: linear-gradient(135deg, #2ecc71, #27ae60); box-shadow: 0 0 15px 3px rgba(46, 204, 113, 0.5); animation-delay: 0.2s; }
+        #mindmap-branch-2 { background: linear-gradient(135deg, #f1c40f, #f39c12); box-shadow: 0 0 15px 3px rgba(241, 196, 15, 0.5); animation-delay: 0.4s; }
+        #mindmap-branch-3 { background: linear-gradient(135deg, #e74c3c, #c0392b); box-shadow: 0 0 15px 3px rgba(231, 76, 60, 0.5); animation-delay: 0.6s; }
+        #mindmap-branch-4 { background: linear-gradient(135deg, #9b59b6, #8e44ad); box-shadow: 0 0 15px 3px rgba(155, 89, 182, 0.5); animation-delay: 0.8s; }
+        #mindmap-branch-5 { background: linear-gradient(135deg, #1abc9c, #16a085); box-shadow: 0 0 15px 3px rgba(26, 188, 156, 0.5); animation-delay: 1s; }
+
+        .mindmap-line {
+            position: absolute;
+            background-color: rgba(255,255,255,0.4);
+            z-index: 1;
+        }
+
+        /* CSS Bloom Pyramid */
+        .bloom-pyramid-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            aspect-ratio: 1 / 0.8;
+        }
+        .bloom-pyramid-bg {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+            display: flex;
+            flex-direction: column;
+        }
+        .bloom-pyramid-labels {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .bloom-level, .bloom-label-level {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            text-align: center;
+            transition: transform 0.3s ease;
+            padding: 0 1rem;
+        }
+        .bloom-label-level:hover {
+            transform: scale(1.1);
+            cursor: default;
+            z-index: 10;
+        }
+        .bloom-level.hots { background-color: rgba(46, 204, 113, 0.8); } /* Green for HOTS */
+        .bloom-level.lots { background-color: rgba(231, 76, 60, 0.8); } /* Red for LOTS */
+        
+        /* CSS TPACK Diagram */
+        .tpack-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 450px;
+            margin: auto;
+        }
+        .tpack-circle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.7;
+        }
+        .tpack-label {
+            position: absolute;
+            color: white;
+            font-weight: bold;
+            text-align: center;
+            z-index: 10;
+        }
+        #tpack-c { background-color: #ff5252; width: 250px; height: 250px; top: 0; left: 50%; transform: translateX(-50%); }
+        #tpack-p { background-color: #528dff; width: 250px; height: 250px; bottom: 50px; left: 0; }
+        #tpack-t { background-color: #71e271; width: 250px; height: 250px; bottom: 50px; right: 0; }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background-color: #fff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .navigation, .slide-counter, #progressBar, #neuralNetworkCanvas, .modal, .action-buttons-container {
+                display: none !important;
+            }
+
+            .slide {
+                display: flex !important;
+                min-height: 95vh;
+                page-break-after: always;
+                background: #fff !important;
+                border: 1px solid #ccc;
+                margin-bottom: 20px;
+            }
+            .slide:last-of-type {
+                page-break-after: avoid;
+            }
+
+            h1, h2, h3, p, li, strong, .text-white, .text-white\/90, .text-white\/80, .bloom-label-level, .tpack-label {
+                color: #000 !important;
+            }
+            
+            .glass {
+                background: rgba(240, 240, 240, 0.5) !important;
+                backdrop-filter: none !important;
+                border: 1px solid #ddd !important;
+                box-shadow: none !important;
+            }
+            
+            .bloom-pyramid-bg {
+                clip-path: none !important; /* Show full blocks on print */
+            }
+            .bloom-level.hots { background-color: #2ecc71 !important; color: #fff !important; }
+            .bloom-level.lots { background-color: #e74c3c !important; color: #fff !important; }
+            .tpack-circle { mix-blend-mode: normal !important; opacity: 0.7 !important; }
+            #tpack-c { background-color: #ff5252 !important; }
+            #tpack-p { background-color: #528dff !important; }
+            #tpack-t { background-color: #71e271 !important; }
+            .tpack-label { text-shadow: none !important; }
+
+            img {
+                display: block;
+                max-width: 100% !important;
+            }
+            
+            .mindmap-node {
+                color: #000 !important;
+            }
+            .mindmap-central, .mindmap-branch {
+                color: #fff !important;
+            }
+            .mindmap-line {
+                background-color: #888 !important;
+            }
+            i.fas {
+                color: #000 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="neuralNetworkCanvas"></canvas>
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="slide-counter" id="slideCounter">1 / 11</div>
+
+    <!-- Slide 1: Judul -->
+    <div class="slide active gradient-bg-1 text-center">
+        <div class="container">
+            <div class="animate__animated animate__fadeInDown">
+                <div class="flex justify-center items-center gap-8 mb-8">
+                    <i class="fas fa-chalkboard-teacher text-6xl text-white floating"></i>
+                    <i class="fas fa-brain text-8xl text-blue-300 floating" style="animation-delay: 0.3s;"></i>
+                    <i class="fas fa-robot text-6xl text-white floating" style="animation-delay: 0.6s;"></i>
+                </div>
+                <h1 class="text-5xl md:text-6xl font-bold text-white mb-6">
+                    Modul 5: Pedagogik Koding & AI
+                </h1>
+                <h2 class="text-2xl md:text-3xl text-white/90 mb-8">
+                    Prinsip Pedagogik, HOTS, TPACK, dan Pembelajaran Mendalam
+                </h2>
+                <div class="glass rounded-3xl p-6 max-w-2xl mx-auto">
+                    <p class="text-xl text-white mb-2"><strong>Bimbingan Teknis Guru Koding dan Kecerdasan Artifisial</strong></p>
+                    <p class="text-lg text-white/90">KELOMPOK - I</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: Mind Map -->
+    <div class="slide gradient-bg-1-alt text-center">
+        <div class="container flex flex-col h-full w-full">
+             <div class="mb-8 animate__animated animate__fadeInDown">
+                <i class="fas fa-project-diagram text-6xl text-white mb-6"></i>
+                <h2 class="text-5xl font-bold text-white mb-4">Peta Konsep Modul 5</h2>
+                <p class="text-2xl text-white/90">Klik pada setiap topik untuk melihat detailnya.</p>
+            </div>
+            <div class="mindmap-wrapper">
+                <div class="mindmap-container" id="mindmap">
+                    <div id="mindmap-central-node" class="mindmap-node mindmap-central text-white">Pedagogik Koding & AI</div>
+                    <div id="mindmap-branch-1" class="mindmap-node mindmap-branch text-white" onclick="openModal('modal-mindmap-pedagogik')">Prinsip Pedagogik</div>
+                    <div id="mindmap-branch-2" class="mindmap-node mindmap-branch text-white" onclick="openModal('modal-mindmap-hots')">Pembelajaran HOTS</div>
+                    <div id="mindmap-branch-3" class="mindmap-node mindmap-branch text-white" onclick="openModal('modal-mindmap-tpack')">Kerangka TPACK</div>
+                    <div id="mindmap-branch-4" class="mindmap-node mindmap-branch text-white" onclick="openModal('modal-mindmap-pm')">Pembelajaran Mendalam</div>
+                    <div id="mindmap-branch-5" class="mindmap-node mindmap-branch text-white" onclick="openModal('modal-mindmap-microteaching')">Micro-teaching</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Prinsip Pedagogik -->
+    <div class="slide gradient-bg-2 text-center">
+        <div class="container">
+            <div class="mb-12 animate__animated animate__fadeInUp">
+                <i class="fas fa-book-reader text-6xl text-white mb-6"></i>
+                <h2 class="text-5xl font-bold text-white mb-8">Prinsip-Prinsip Pedagogik</h2>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto animate__animated animate__fadeInUp">
+                <div class="glass rounded-3xl p-6 text-left">
+                    <h3 class="font-bold text-white text-lg mb-2">1. Memahami Karakteristik Siswa</h3>
+                    <p class="text-white/80 text-sm">Etnik, kultural, minat, gaya belajar, motivasi, dll.</p>
+                </div>
+                <div class="glass rounded-3xl p-6 text-left">
+                    <h3 class="font-bold text-white text-lg mb-2">2. Memahami Teori Belajar</h3>
+                    <p class="text-white/80 text-sm">Behaviorisme, Kognitivisme, Konstruktivisme, Humanisme.</p>
+                </div>
+                <div class="glass rounded-3xl p-6 text-left">
+                    <h3 class="font-bold text-white text-lg mb-2">3. Menguasai Konten & Kurikulum</h3>
+                    <p class="text-white/80 text-sm">Penguasaan materi yang akan diajarkan.</p>
+                </div>
+                <div class="glass rounded-3xl p-6 text-left">
+                    <h3 class="font-bold text-white text-lg mb-2">4. Memahami Potensi Siswa</h3>
+                    <p class="text-white/80 text-sm">Mengidentifikasi dan mengembangkan potensi unik setiap siswa.</p>
+                </div>
+                <div class="glass rounded-3xl p-6 text-left">
+                    <h3 class="font-bold text-white text-lg mb-2">5. Menguasai Komunikasi</h3>
+                    <p class="text-white/80 text-sm">Keterampilan berkomunikasi yang efektif dan empatik.</p>
+                </div>
+                <div class="glass rounded-3xl p-6 text-left">
+                    <h3 class="font-bold text-white text-lg mb-2">6. Memahami Penilaian & Evaluasi</h3>
+                    <p class="text-white/80 text-sm">Mengukur dan mengevaluasi proses serta hasil belajar.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: HOTS -->
+    <div class="slide gradient-bg-3 text-center">
+        <div class="container">
+            <div class="mb-12 animate__animated animate__fadeInDown">
+                <i class="fas fa-lightbulb text-6xl text-yellow-300 mb-6"></i>
+                <h2 class="text-5xl font-bold text-white mb-4">Pembelajaran Berorientasi HOTS</h2>
+                <p class="text-2xl text-white/90">Higher Order Thinking Skills</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto animate__animated animate__fadeInUp">
+                <div class="glass p-6 rounded-2xl">
+                    <i class="fas fa-exchange-alt text-4xl text-cyan-300 mb-4"></i>
+                    <h3 class="text-xl font-bold text-white">Transfer Pengetahuan</h3>
+                    <p class="text-white/80 text-sm">Menggunakan pengetahuan baru dalam kehidupan sehari-hari.</p>
+                </div>
+                <div class="glass p-6 rounded-2xl">
+                    <i class="fas fa-puzzle-piece text-4xl text-green-300 mb-4"></i>
+                    <h3 class="text-xl font-bold text-white">Pemecah Masalah</h3>
+                    <p class="text-white/80 text-sm">Mengidentifikasi dan menyelesaikan masalah nyata secara kreatif.</p>
+                </div>
+                <div class="glass p-6 rounded-2xl">
+                    <i class="fas fa-comments text-4xl text-purple-300 mb-4"></i>
+                    <h3 class="text-xl font-bold text-white">Berpikir Kritis & Kreatif</h3>
+                    <p class="text-white/80 text-sm">Melakukan penalaran, refleksi, dan membuat keputusan bijak.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: Taksonomi Bloom & Dimensi Pengetahuan -->
+    <div class="slide gradient-bg-4">
+        <div class="container">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="animate__animated animate__fadeInLeft">
+                    <div class="text-left mb-8">
+                        <i class="fas fa-sitemap text-6xl text-white mb-4"></i>
+                        <h2 class="text-5xl font-bold text-white mb-4">Taksonomi & Pengetahuan</h2>
+                    </div>
+                    <div class="glass rounded-2xl p-6 space-y-4">
+                        <h3 class="text-2xl text-white font-bold">Taksonomi Bloom (Revisi)</h3>
+                        <p class="text-white/80"><strong class="text-red-300">LOTS:</strong> Mengingat, Memahami, Menerapkan.</p>
+                        <p class="text-white/80"><strong class="text-green-300">HOTS:</strong> Menganalisis, Mengevaluasi, Mencipta.</p>
+                        <hr class="border-white/20 my-4">
+                        <h3 class="text-2xl text-white font-bold">Dimensi Pengetahuan</h3>
+                        <p class="text-white/80">Faktual, Konseptual, Prosedural, Metakognitif.</p>
+                    </div>
+                </div>
+                <div class="animate__animated animate__fadeInRight flex justify-center items-center">
+                    <div class="bloom-pyramid-wrapper">
+                        <!-- Background Pyramid -->
+                        <div class="bloom-pyramid-bg">
+                            <div class="bloom-level hots"></div>
+                            <div class="bloom-level hots"></div>
+                            <div class="bloom-level hots"></div>
+                            <div class="bloom-level lots"></div>
+                            <div class="bloom-level lots"></div>
+                            <div class="bloom-level lots"></div>
+                        </div>
+                        <!-- Labels Overlay -->
+                        <div class="bloom-pyramid-labels">
+                            <div class="bloom-label-level">C6: Mencipta</div>
+                            <div class="bloom-label-level">C5: Mengevaluasi</div>
+                            <div class="bloom-label-level">C4: Menganalisis</div>
+                            <div class="bloom-label-level">C3: Menerapkan</div>
+                            <div class="bloom-label-level">C2: Memahami</div>
+                            <div class="bloom-label-level">C1: Mengingat</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: TPACK -->
+    <div class="slide gradient-bg-5 text-center">
+        <div class="container">
+            <div class="mb-12 animate__animated animate__fadeInDown">
+                <i class="fas fa-laptop-code text-6xl text-white mb-6"></i>
+                <h2 class="text-5xl font-bold text-white mb-4">Kerangka Kerja TPACK</h2>
+                <p class="text-2xl text-white/90">Technological Pedagogical Content Knowledge</p>
+            </div>
+            <div class="max-w-4xl mx-auto animate__animated animate__fadeInUp">
+                <div class="tpack-container">
+                    <div id="tpack-c" class="tpack-circle"></div>
+                    <div id="tpack-p" class="tpack-circle"></div>
+                    <div id="tpack-t" class="tpack-circle"></div>
+                    <!-- Main Labels -->
+                    <div class="tpack-label" style="top: 20px; left: 50%; transform: translateX(-50%); font-size: 1.2rem;">Content (CK)</div>
+                    <div class="tpack-label" style="bottom: 0; left: 60px; font-size: 1.2rem;">Pedagogy (PK)</div>
+                    <div class="tpack-label" style="bottom: 0; right: 60px; font-size: 1.2rem;">Technology (TK)</div>
+                    <!-- Intersection Labels -->
+                    <div class="tpack-label" style="top: 150px; left: 50%; transform: translateX(-50%);">PCK</div>
+                    <div class="tpack-label" style="top: 260px; left: 150px;">TPK</div>
+                    <div class="tpack-label" style="top: 260px; right: 150px;">TCK</div>
+                    <div class="tpack-label" style="top: 210px; left: 50%; transform: translateX(-50%); font-size: 1.1rem; font-weight: 900;">TPACK</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: Komponen Irisan TPACK -->
+    <div class="slide gradient-bg-6 text-center">
+        <div class="container">
+            <div class="mb-12 animate__animated animate__fadeInUp">
+                <i class="fas fa-project-diagram text-6xl text-white mb-6"></i>
+                <h2 class="text-5xl font-bold text-white mb-8">Komponen Irisan TPACK</h2>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto animate__animated animate__fadeInUp">
+                <div class="glass rounded-3xl p-6">
+                    <h3 class="text-xl font-bold text-white">PCK</h3>
+                    <p class="text-white/80 text-sm">Mengelola & merepresentasikan konten agar mudah dipahami.</p>
+                </div>
+                <div class="glass rounded-3xl p-6">
+                    <h3 class="text-xl font-bold text-white">TCK</h3>
+                    <p class="text-white/80 text-sm">Hubungan timbal balik antara teknologi dan konten.</p>
+                </div>
+                <div class="glass rounded-3xl p-6">
+                    <h3 class="text-xl font-bold text-white">TPK</h3>
+                    <p class="text-white/80 text-sm">Bagaimana teknologi mempengaruhi praktik pedagogis.</p>
+                </div>
+                <div class="glass rounded-3xl p-6 bg-white/20">
+                    <h3 class="text-xl font-bold text-white">TPACK</h3>
+                    <p class="text-white/80 text-sm">Relasi kompleks ketiganya untuk strategi pembelajaran yang utuh.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 8: Rancangan Pembelajaran -->
+    <div class="slide gradient-bg-7 text-center">
+        <div class="container">
+            <div class="mb-12 animate__animated animate__fadeInDown">
+                <i class="fas fa-drafting-compass text-6xl text-white mb-6"></i>
+                <h2 class="text-5xl font-bold text-white mb-8">Tahapan Merancang Pembelajaran</h2>
+            </div>
+            <div class="max-w-4xl w-full space-y-6 animate__animated animate__fadeInUp">
+                <div class="glass rounded-2xl p-5 text-left flex items-center gap-4">
+                    <div class="bg-blue-500 text-white rounded-full h-12 w-12 flex items-center justify-center font-bold text-2xl flex-shrink-0">1</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white">Memahami Capaian Pembelajaran (CP)</h3>
+                        <p class="text-white/80">Kompetensi yang harus dicapai di akhir fase.</p>
+                    </div>
+                </div>
+                <div class="glass rounded-2xl p-5 text-left flex items-center gap-4">
+                    <div class="bg-green-500 text-white rounded-full h-12 w-12 flex items-center justify-center font-bold text-2xl flex-shrink-0">2</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white">Merumuskan Tujuan Pembelajaran (TP)</h3>
+                        <p class="text-white/80">Memuat kompetensi dan lingkup materi.</p>
+                    </div>
+                </div>
+                <div class="glass rounded-2xl p-5 text-left flex items-center gap-4">
+                    <div class="bg-yellow-500 text-white rounded-full h-12 w-12 flex items-center justify-center font-bold text-2xl flex-shrink-0">3</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white">Menyusun Alur Tujuan Pembelajaran (ATP)</h3>
+                        <p class="text-white/80">Rangkaian TP yang sistematis dan logis.</p>
+                    </div>
+                </div>
+                <div class="glass rounded-2xl p-5 text-left flex items-center gap-4">
+                    <div class="bg-red-500 text-white rounded-full h-12 w-12 flex items-center justify-center font-bold text-2xl flex-shrink-0">4</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white">Merancang Pembelajaran & Asesmen</h3>
+                        <p class="text-white/80">Menyiapkan kegiatan, perangkat, dan evaluasi.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 9: Pembelajaran Mendalam (PM) -->
+    <div class="slide gradient-bg-8 text-center">
+        <div class="container">
+            <div class="mb-12 animate__animated animate__fadeInUp">
+                <i class="fas fa-seedling text-6xl text-green-300 mb-6"></i>
+                <h2 class="text-5xl font-bold text-white mb-8">Pendekatan Pembelajaran Mendalam (PM)</h2>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto animate__animated animate__fadeInUp">
+                <div class="glass p-6 rounded-2xl">
+                    <i class="fas fa-brain text-4xl text-blue-300 mb-4"></i>
+                    <h3 class="text-xl font-bold text-white">Berkesadaran (Mindful)</h3>
+                    <p class="text-white/80 text-sm">Fokus dan terlibat secara aktif dalam proses pembelajaran.</p>
+                </div>
+                <div class="glass p-6 rounded-2xl">
+                    <i class="fas fa-link text-4xl text-yellow-300 mb-4"></i>
+                    <h3 class="text-xl font-bold text-white">Bermakna (Meaningful)</h3>
+                    <p class="text-white/80 text-sm">Merasa apa yang dipelajari relevan dengan kehidupan.</p>
+                </div>
+                <div class="glass p-6 rounded-2xl">
+                    <i class="fas fa-laugh-beam text-4xl text-pink-300 mb-4"></i>
+                    <h3 class="text-xl font-bold text-white">Menggembirakan (Joyful)</h3>
+                    <p class="text-white/80 text-sm">Menciptakan pengalaman belajar yang positif dan menyenangkan.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Slide 10: Model Pembelajaran & Microteaching -->
+    <div class="slide gradient-bg-9">
+        <div class="container">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="animate__animated animate__fadeInLeft">
+                    <div class="text-left mb-8">
+                        <i class="fas fa-cubes text-6xl text-white mb-4"></i>
+                        <h2 class="text-5xl font-bold text-white mb-4">Model & Praktik</h2>
+                    </div>
+                    <div class="glass rounded-2xl p-6 space-y-4">
+                        <h3 class="text-2xl text-white font-bold">Model Pembelajaran HOTS</h3>
+                        <ul class="list-disc list-inside text-white/80">
+                            <li>Problem Based Learning (PBL)</li>
+                            <li>Project Based Learning (PjBL)</li>
+                            <li>Inquiry Based Learning</li>
+                        </ul>
+                        <hr class="border-white/20 my-4">
+                        <h3 class="text-2xl text-white font-bold">Microteaching</h3>
+                        <p class="text-white/80">Teknik latihan mengajar dalam sesi singkat untuk menyempurnakan keterampilan.</p>
+                    </div>
+                </div>
+                <div class="animate__animated animate__fadeInRight">
+                    <img src="https://placehold.co/500x400/992b2b/ffffff?text=Praktik+Mengajar" alt="Praktik Mengajar" class="w-full h-auto object-cover rounded-3xl shadow-2xl">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 11: Kesimpulan -->
+    <div class="slide gradient-bg-10 text-center">
+        <div class="container relative">
+            <div class="animate__animated animate__fadeInUp">
+                <i class="fas fa-check-circle text-8xl text-green-300 mb-8"></i>
+                <h2 class="text-5xl font-bold text-white mb-8">Terima Kasih</h2>
+                <div class="glass rounded-3xl p-8 max-w-4xl mx-auto">
+                    <p class="text-2xl text-white mb-6 leading-relaxed">
+                        Mari terapkan prinsip-prinsip ini untuk menciptakan pembelajaran Koding dan AI yang efektif, mendalam, dan menggembirakan.
+                    </p>
+                </div>
+                <div class="mt-12">
+                    <p class="text-2xl text-white/90">Waktunya Diskusi & Tanya Jawab</p>
+                </div>
+            </div>
+             <!-- Action Buttons -->
+            <div class="action-buttons-container absolute bottom-4 right-4 md:bottom-10 md:right-10 flex flex-col gap-4">
+                <button onclick="printToPdf(event)" class="nav-btn h-16 w-16 flex items-center justify-center text-2xl hover:bg-green-500 transition-colors duration-300" aria-label="Cetak ke PDF" title="Cetak/Simpan ke PDF">
+                    <i class="fas fa-print"></i>
+                </button>
+                <button onclick="openModal('modal-gemini')" class="nav-btn h-16 w-16 flex items-center justify-center text-2xl hover:bg-blue-500 transition-colors duration-300" aria-label="Tanya Bantuan AI" title="Tanya AI">
+                    <i class="fas fa-question"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mind Map Modals -->
+    <div id="modal-mindmap-pedagogik" class="modal" onclick="closeModal()">
+        <div class="modal-content glass" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h3 class="text-3xl font-bold text-white mb-4">Prinsip-prinsip Pedagogik</h3>
+            <p class="text-white/90 mb-4">Pedagogi adalah ilmu dan seni mengantar, membimbing, dan mendidik siswa untuk mandiri. Terdapat enam prinsip utama yang perlu dikuasai guru:</p>
+            <ul class="list-disc list-inside text-white/80 space-y-2">
+                <li>Memahami Karakteristik Peserta Didik</li>
+                <li>Memahami Teori Belajar & Prinsip Pembelajaran</li>
+                <li>Menguasai Konten dan Kurikulum</li>
+                <li>Memahami Potensi Peserta Didik</li>
+                <li>Menguasai Keterampilan Berkomunikasi</li>
+                <li>Memahami Proses Penilaian dan Evaluasi Belajar</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="modal-mindmap-hots" class="modal" onclick="closeModal()">
+        <div class="modal-content glass" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h3 class="text-3xl font-bold text-white mb-4">Pembelajaran Berorientasi HOTS</h3>
+            <p class="text-white/90 mb-4">HOTS (Higher Order Thinking Skills) adalah proses berpikir kompleks (analisis, evaluasi, kreasi) untuk menguraikan materi, membangun representasi, dan membuat kesimpulan. Tujuannya adalah untuk:</p>
+            <ul class="list-disc list-inside text-white/80 space-y-2">
+                <li><strong>Transfer Pengetahuan:</strong> Menggunakan pengetahuan baru dalam kehidupan nyata.</li>
+                <li><strong>Pemecahan Masalah:</strong> Mengidentifikasi dan menyelesaikan masalah secara kreatif.</li>
+                <li><strong>Berpikir Kritis & Kreatif:</strong> Melakukan penalaran, refleksi, dan membuat keputusan bijak.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="modal-mindmap-tpack" class="modal" onclick="closeModal()">
+        <div class="modal-content glass" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h3 class="text-3xl font-bold text-white mb-4">Kerangka Kerja TPACK</h3>
+            <p class="text-white/90 mb-4">TPACK (Technological Pedagogical Content Knowledge) adalah kerangka pengetahuan yang dibutuhkan guru untuk mengintegrasikan teknologi secara efektif. Ini merupakan irisan dari tiga komponen utama:</p>
+             <ul class="list-disc list-inside text-white/80 space-y-2">
+                <li><strong>Content Knowledge (CK):</strong> Penguasaan materi.</li>
+                <li><strong>Pedagogical Knowledge (PK):</strong> Penguasaan metode mengajar.</li>
+                <li><strong>Technological Knowledge (TK):</strong> Penguasaan teknologi.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="modal-mindmap-pm" class="modal" onclick="closeModal()">
+        <div class="modal-content glass" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h3 class="text-3xl font-bold text-white mb-4">Pembelajaran Mendalam (PM)</h3>
+            <p class="text-white/90 mb-4">Pendekatan yang menekankan pemahaman konsep yang bermakna agar dapat diaplikasikan dalam kehidupan sehari-hari. Tiga prinsip utamanya adalah:</p>
+             <ul class="list-disc list-inside text-white/80 space-y-2">
+                <li><strong>Berkesadaran (Mindful):</strong> Fokus dan terlibat aktif.</li>
+                <li><strong>Bermakna (Meaningful):</strong> Relevan dengan kehidupan.</li>
+                <li><strong>Menggembirakan (Joyful):</strong> Menyenangkan dan positif.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="modal-mindmap-microteaching" class="modal" onclick="closeModal()">
+        <div class="modal-content glass" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h3 class="text-3xl font-bold text-white mb-4">Proyek Microteaching</h3>
+            <p class="text-white/90 mb-4">Microteaching adalah teknik latihan mengajar dalam sesi singkat (15-45 menit) di depan kelompok kecil (rekan sejawat). Tujuannya adalah untuk berlatih dan menyempurnakan keterampilan mengajar dalam lingkungan yang terkontrol dan suportif, serta mendapatkan umpan balik yang konstruktif.</p>
+        </div>
+    </div>
+
+    <!-- Modal Gemini -->
+    <div id="modal-gemini" class="modal" onclick="closeModal()">
+        <div class="modal-content glass" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <div class="flex items-center gap-4 mb-6">
+                <i class="fas fa-brain text-4xl text-blue-300"></i>
+                <h3 class="text-3xl font-bold text-white">Tanya Gemini</h3>
+            </div>
+            <p class="text-white/80 mb-4">Ajukan pertanyaan terkait materi untuk mendapatkan bantuan jawaban dari AI.</p>
+            <div class="space-y-4">
+                <input type="text" id="gemini-question" class="w-full bg-black/20 text-white border border-white/30 rounded-lg p-3 focus:ring-2 focus:ring-blue-400 focus:outline-none" placeholder="Ketik pertanyaan Anda di sini...">
+                <button id="gemini-submit-btn" onclick="askGemini()" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-lg transition duration-300 disabled:bg-gray-500">
+                    Tanya
+                </button>
+            </div>
+            <div class="mt-6 p-4 glass rounded-lg min-h-[100px] max-h-[300px] overflow-y-auto">
+                <div id="gemini-loader" style="display: none;" class="flex justify-center items-center p-4">
+                    <i class="fas fa-spinner fa-spin text-white text-3xl"></i>
+                </div>
+                <div id="gemini-answer" class="text-white/90 space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" onclick="previousSlide()">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <button class="nav-btn" onclick="nextSlide()">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const progressBar = document.getElementById('progressBar');
+        const slideCounter = document.getElementById('slideCounter');
+        let isModalOpen = false;
+
+        const canvas = document.getElementById('neuralNetworkCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const numParticles = 100;
+        const maxDistance = 120;
+
+        class Particle {
+            constructor(x, y, radius, vx, vy) {
+                this.x = x; this.y = y; this.radius = radius;
+                this.vx = vx; this.vy = vy;
+                this.color = 'rgba(255, 255, 255, 0.8)';
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy;
+                if (this.x + this.radius > canvas.width || this.x - this.radius < 0) this.vx *= -1;
+                if (this.y + this.radius > canvas.height || this.y - this.radius < 0) this.vy *= -1;
+            }
+        }
+
+        function initCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = [];
+            for (let i = 0; i < numParticles; i++) {
+                const radius = Math.random() * 2 + 1;
+                const x = Math.random() * (canvas.width - radius * 2) + radius;
+                const y = Math.random() * (canvas.height - radius * 2) + radius;
+                const vx = (Math.random() - 0.5) * 0.5;
+                const vy = (Math.random() - 0.5) * 0.5;
+                particles.push(new Particle(x, y, radius, vx, vy));
+            }
+        }
+
+        function animateNeuralNetwork() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < maxDistance) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(255, 255, 255, ${1 - distance / maxDistance})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateNeuralNetwork);
+        }
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                    
+                    if (slide.querySelector('#mindmap')) {
+                        setTimeout(drawMindMap, 50); 
+                    }
+
+                    const animatedElements = slide.querySelectorAll('.animate__animated');
+                    animatedElements.forEach(el => {
+                        el.style.animation = 'none';
+                        el.offsetHeight;
+                        el.style.animation = null;
+                    });
+                }
+            });
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            progressBar.style.width = progress + '%';
+            slideCounter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+        }
+
+        function nextSlide() {
+            if (isModalOpen) return;
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function previousSlide() {
+            if (isModalOpen) return;
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+        
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'flex';
+                isModalOpen = true;
+            }
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+            });
+            isModalOpen = false;
+        }
+
+        function drawMindMap() {
+            const container = document.getElementById('mindmap');
+            if (!container || container.offsetWidth === 0) return;
+
+            container.querySelectorAll('.mindmap-line').forEach(line => line.remove());
+
+            const centralNode = document.getElementById('mindmap-central-node');
+            const branches = Array.from(container.querySelectorAll('.mindmap-branch'));
+            
+            const containerWidth = container.offsetWidth;
+            const containerHeight = container.offsetHeight;
+            const centerX = containerWidth / 2;
+            const centerY = containerHeight / 2;
+            
+            // Radius is now based on the smaller of the two dimensions to prevent overflow
+            const radius = Math.min(containerWidth, containerHeight) * 0.38; 
+            const angleStep = (2 * Math.PI) / branches.length;
+
+            centralNode.style.left = `${centerX}px`;
+            centralNode.style.top = `${centerY}px`;
+            centralNode.style.transform = 'translate(-50%, -50%)';
+
+            branches.forEach((branch, index) => {
+                const angle = angleStep * index - (Math.PI / 2); 
+                
+                const branchX = centerX + Math.cos(angle) * radius;
+                const branchY = centerY + Math.sin(angle) * radius;
+
+                branch.style.left = `${branchX}px`;
+                branch.style.top = `${branchY}px`;
+                branch.style.transform = 'translate(-50%, -50%)';
+
+                const line = document.createElement('div');
+                line.classList.add('mindmap-line');
+                
+                const dx = branchX - centerX;
+                const dy = branchY - centerY;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const lineAngleRad = Math.atan2(dy, dx);
+
+                line.style.width = `${distance}px`;
+                line.style.height = '2px';
+                line.style.left = `${centerX}px`;
+                line.style.top = `${centerY}px`;
+                line.style.transformOrigin = '0 50%';
+                line.style.transform = `rotate(${lineAngleRad}rad)`;
+                
+                container.insertBefore(line, centralNode);
+            });
+        }
+
+        function printToPdf(event) {
+            event.stopPropagation(); // Mencegah event menyebar ke listener lain
+            window.print();
+        }
+
+        async function askGemini() {
+            const questionInput = document.getElementById('gemini-question');
+            const answerDiv = document.getElementById('gemini-answer');
+            const loadingSpinner = document.getElementById('gemini-loader');
+            const submitButton = document.getElementById('gemini-submit-btn');
+
+            const prompt = questionInput.value.trim();
+            if (!prompt) return;
+
+            loadingSpinner.style.display = 'flex';
+            answerDiv.innerHTML = '';
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
+
+            try {
+                let chatHistory = [];
+                chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+                const payload = { contents: chatHistory };
+                const apiKey = ""; // API key is handled by the environment
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                if (result.candidates && result.candidates.length > 0 &&
+                    result.candidates[0].content && result.candidates[0].content.parts &&
+                    result.candidates[0].content.parts.length > 0) {
+                    const text = result.candidates[0].content.parts[0].text;
+                    let formattedText = text
+                        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                        .replace(/\n/g, '<br>');
+                    answerDiv.innerHTML = formattedText;
+                } else {
+                    answerDiv.textContent = 'Maaf, tidak dapat memproses jawaban saat ini. Coba lagi nanti.';
+                    console.error("Unexpected API response structure:", result);
+                }
+
+            } catch (error) {
+                answerDiv.textContent = 'Terjadi kesalahan saat menghubungi layanan. Silakan periksa koneksi Anda dan coba lagi.';
+                console.error("Error calling Gemini API:", error);
+            } finally {
+                loadingSpinner.style.display = 'none';
+                submitButton.disabled = false;
+                submitButton.textContent = 'Tanya';
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && isModalOpen) {
+                closeModal();
+            }
+            if (isModalOpen) return;
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            else if (e.key === 'ArrowLeft') previousSlide();
+        });
+
+        document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        window.addEventListener('resize', () => {
+            initCanvas();
+            drawMindMap();
+        });
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            initCanvas();
+            animateNeuralNetwork();
+            updateSlide();
+            
+            document.getElementById('gemini-question').addEventListener('keydown', function(event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    askGemini();
+                }
+            });
+
+            // --- Navigation Auto-hide Logic ---
+            const navigationControls = document.querySelector('.navigation');
+            let navigationTimeout;
+
+            function showAndHideNavigation() {
+                if (navigationControls) {
+                    navigationControls.style.opacity = '1';
+                    navigationControls.style.pointerEvents = 'auto';
+
+                    clearTimeout(navigationTimeout);
+                    navigationTimeout = setTimeout(() => {
+                        navigationControls.style.opacity = '0';
+                        navigationControls.style.pointerEvents = 'none';
+                    }, 2500); // Hide after 2.5 seconds of inactivity
+                }
+            }
+
+            document.addEventListener('mousemove', showAndHideNavigation);
+            showAndHideNavigation(); // Initial call to start the timer
+            // --- End Navigation Auto-hide Logic ---
+        });
+    </script>
+</body>
+</html>
